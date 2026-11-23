@@ -110,10 +110,23 @@ document.addEventListener('DOMContentLoaded',function(){
 
   var form=document.querySelector('form');
   if(form&&document.getElementById('message')){
+    var started=Date.now();
     form.addEventListener('submit',function(e){
       e.preventDefault();
       var n=document.getElementById('name').value,em=document.getElementById('email').value,m=document.getElementById('message').value;
-      window.location.href='mailto:author@kelvintadiwa.com?subject='+encodeURIComponent('Message from '+n)+'&body='+encodeURIComponent(m+'\n\n'+n+' ('+em+')');
+      var btn=form.querySelector('button[type=submit]'),st=form.querySelector('.form-status'),hp=document.getElementById('website');
+      function say(t,ok){if(st){st.textContent=t;st.style.color=ok?'':'#b91c1c';}}
+      function mail(){window.location.href='mailto:author@kelvintadiwa.com?subject='+encodeURIComponent('Message from '+n)+'&body='+encodeURIComponent(m+'\n\n'+n+' ('+em+')');}
+      btn.disabled=true;say('Sending...',true);
+      fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,email:em,message:m,website:hp?hp.value:'',t:started})})
+        .then(function(r){return r.json().catch(function(){return {ok:false};}).then(function(j){return {status:r.status,j:j};});})
+        .then(function(x){
+          if(x.j&&x.j.ok){form.reset();say('Thank you, your message has been sent. Kelvin will get back to you soon.',true);}
+          else if(x.status===422||x.status===429){say(x.j.error||'Please check the form and try again.',false);}
+          else{say('Opening your email app instead...',true);mail();}
+        })
+        .catch(function(){say('Opening your email app instead...',true);mail();})
+        .then(function(){btn.disabled=false;});
     });
   }
 });

@@ -15,6 +15,10 @@
         }
       ],
       "destination": "/:u"
+    },
+    {
+      "source": "/api/contact",
+      "destination": "https://www.digitalxagency.io/forms/kelvin-contact.php"
     }
   ],
   "headers": [
